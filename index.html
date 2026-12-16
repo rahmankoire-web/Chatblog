@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account</title>
+<style>
+  body { background:#0f172a; color:white; font-family:Arial; text-align:center; padding:15px; margin:0; }
+  .box { background:#1e293b; max-width:380px; margin:15px auto; padding:20px; border-radius:20px; text-align:left; }
+  h2 { text-align:center; color:#facc15; }
+  input { width:92%; padding:13px; margin:8px 0; border-radius:10px; border:none; font-size:16px; }
+  button { width:100%; padding:13px; margin:6px 0; border:none; border-radius:10px; font-size:16px; font-weight:bold; }
+  .create { background:#facc15; }
+  .login { background:#22c55e; color:white; }
+  .out { background:#ef4444; color:white; }
+  .info { background:#334155; padding:12px; border-radius:10px; word-break:break-all; font-size:14px; }
+  #msg { color:#facc15; text-align:center; }
+</style>
+</head>
+<body>
+
+<h1>🏁 CHATBLOG</h1>
+
+<!-- CREATE ACCOUNT DETAILS -->
+<div class="box">
+  <h2>📝 Create Account Details</h2>
+  <input id="signupEmail" type="email" placeholder="Enter Email">
+  <input id="signupPass" type="password" placeholder="Create Password">
+  <input id="signupName" type="text" placeholder="Your Name (optional)">
+  <button class="create" onclick="createAccount()">CREATE ACCOUNT</button>
+  <p id="msg"></p>
+</div>
+
+<!-- LOGIN DETAILS -->
+<div class="box">
+  <h2>🔑 Login Details</h2>
+  <input id="loginEmail" type="email" placeholder="Enter Email">
+  <input id="loginPass" type="password" placeholder="Enter Password">
+  <button class="login" onclick="loginUser()">LOGIN</button>
+  <button class="out" onclick="logoutUser()">LOGOUT</button>
+</div>
+
+<!-- DISPLAY LOGIN DETAILS -->
+<div class="box">
+  <h2>👤 Current Login Details</h2>
+  <div class="info" id="displayBox">
+    Not logged in yet...
+  </div>
+</div>
+
+<p><a href="index.html" style="color:#facc15;">Back to Game</a></p>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<script>
+// YOUR APIKEY - NOT CHANGED - SAME AS YOUR SCREENSHOT
+const firebaseConfig = {
+  apiKey: "AIzaSyBugRXzSXHJpxqv3L2U1pPqViaf4JIvsZ8",
+  authDomain: "chatblog-bbd8c.firebaseapp.com",
+  projectId: "chatblog-bbd8c",
+  storageBucket: "chatblog-bbd8c.firebasestorage.app",
+  messagingSenderId: "793106388271",
+  appId: "1:793106388271:web:71d75e32b98dedd11c3dda",
+  measurementId: "G-HKHMJ64V4P"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+function createAccount() {
+  let e = document.getElementById('signupEmail').value;
+  let p = document.getElementById('signupPass').value;
+  let n = document.getElementById('signupName').value;
+  auth.createUserWithEmailAndPassword(e, p)
+    .then((userCred) => {
+      document.getElementById('msg').innerText = "Account Created! Name: " + n + " | Email: " + e;
+      // Fill login boxes automatically
+      document.getElementById('loginEmail').value = e;
+    })
+    .catch(err => { document.getElementById('msg').innerText = err.message; });
+}
+
+function loginUser() {
+  let e = document.getElementById('loginEmail').value;
+  let p = document.getElementById('loginPass').value;
+  auth.signInWithEmailAndPassword(e, p)
+    .then(() => { document.getElementById('msg').innerText = "Login Success!"; })
+    .catch(err => { document.getElementById('msg').innerText = err.message; });
