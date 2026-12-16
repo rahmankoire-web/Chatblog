@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHATBLOG - Login</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f172a;color:white;font-family:Arial;text-align:center;padding:20px 12px}
+  .logo{font-size:32px;font-weight:bold;margin:20px 0 5px}
+  .sub{color:#94a3b8;margin-bottom:20px;font-size:14px}
+  .card{background:#1e293b;max-width:360px;margin:0 auto;padding:24px;border-radius:22px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  h2{text-align:center;color:#facc15;margin:0 0 18px}
+  label{font-size:13px;color:#cbd5e1}
+  input{width:100%;padding:14px;margin:6px 0 14px;border-radius:12px;border:none;font-size:16px;background:#0f172a;color:white;outline:none}
+  input:focus{outline:2px solid #facc15}
+  button{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
+  .btn-login{background:#22c55e;color:white}
+  .btn-create{background:#facc15;color:black}
+  .btn-out{background:#ef4444;color:white;margin-top:10px}
+  .btn-doll{background:#a855f7;color:white}
+  .btn-repeat{background:#334155;color:white}
+  .link{ text-align:center; margin-top:14px; font-size:14px; color:#cbd5e1}
+  .link a{color:#facc15;font-weight:bold;text-decoration:none}
+  #msg{text-align:center;color:#facc15;font-size:14px;min-height:18px}
+  .info{background:#0f172a;padding:14px;border-radius:12px;font-size:14px;line-height:1.7;word-break:break-all}
+  .hidden{display:none}
+  .content{max-width:360px;margin:18px auto;background:#1e293b;padding:20px;border-radius:22px;text-align:left}
+  .post{background:#334155;padding:12px;border-radius:12px;margin:10px 0}
+  #dollSays{background:white;color:black;padding:12px;border-radius:14px;text-align:center}
+  .check{font-size:13px;color:#cbd5e1;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .check input{width:auto;margin:0}
+</style>
+</head>
+<body>
+
+<div class="logo">🏁 CHATBLOG</div>
+<div class="sub">Welcome back! Please login to continue</div>
+
+<!-- ========== LOGIN ONLY ========== -->
+<div id="loginCard" class="card">
+  <h2>🔑 Login</h2>
+  <label>Email</label>
+  <input id="loginEmail" type="email" placeholder="Enter your email">
+  <label>Password</label>
+  <input id="loginPass" type="password" placeholder="Enter your password">
+  <div class="check"><input type="checkbox" id="remember" checked> Remember me</div>
+  <button class="btn-login" onclick="loginUser()">LOGIN</button>
+  <p id="msg"></p>
+  <!-- SMALL LINK BELOW -->
+  <div class="link">Don't have an account? <a href="#" onclick="showCreate();return false;">Create account</a></div>
+</div>
+
+<!-- ========== CREATE ACCOUNT - HIDDEN UNTIL LINK CLICKED ========== -->
+<div id="createCard" class="card hidden">
+  <h2>📝 Create Account</h2>
+  <label>Your Name</label>
+  <input id="signupName" type="text" placeholder="Your full name">
+  <label>Email</label>
+  <input id="signupEmail" type="email" placeholder="Enter email">
+  <label>Password</label>
+  <input id="signupPass" type="password" placeholder="Create password (6+ chars)">
+  <button class="btn-create" onclick="createAccount()">CREATE ACCOUNT</button>
+  <p id="msg2"></p>
+  <div class="link">Already have an account? <a href="#" onclick="showLogin();return false;">Login here</a></div>
+</div>
+
+<!-- ========== INFORMATION INSIDE AFTER LOGIN ========== -->
+<div id="infoCard" class="card hidden">
+  <h2>👤 My Information</h2>
+  <div class="info" id="displayBox"></div>
+  <button class="btn-out" onclick="logoutUser()">LOGOUT</button>
+</div>
+
+<!-- CONTENT + DOLL - ONLY AFTER LOGIN -->
+<div id="contentSection" class="content hidden">
+  <h2 style="text-align:center">🎉 Welcome!</h2>
+  <p id="welcomeText" style="text-align:center"></p>
+  <div class="post"><b>🏁 Speedracers:</b><br>New race is live! Play now!</div>
+  <div class="post"><b>💬 Chat:</b><br>Welcome to CHATBLOG community!</div>
+
+  <div class="post" style="text-align:center;">
+    <h3>🪆 Talking Doll - Chatty</h3>
+    <div style="font-size:100px" id="doll">🪆</div>
+    <p id="dollSays">Hi! Tap and talk to me!</p>
+    <p style="font-size:13px;color:#cbd5e1">You said: <span id="youSaid">...</span></p>
+    <button class="btn-doll" onclick="talkToDoll()">🎤 TAP TO TALK TO DOLL</button>
+    <br><br>
+    <button class="btn-repeat" onclick="dollRepeat()">🔁 REPEAT LAST WORDS</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBugRXzSXHJpxqv3L2U1pPqViaf4JIvsZ8",
+  authDomain: "chatblog-bbd8c.firebaseapp.com",
+  projectId: "chatblog-bbd8c",
+  storageBucket: "chatblog-bbd8c.firebasestorage.app",
+  messagingSenderId: "793106388271",
+  appId: "1:793106388271:web:71d75e32b98dedd11c3dda",
+  measurementId: "G-HKHMJ64V4P"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function showCreate(){
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('createCard').classList.remove('hidden');
+}
+function showLogin(){
+  document.getElementById('createCard').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+}
+
+window.onload = function(){
+  let e = localStorage.getItem('savedEmail');
+  if(e) document.getElementById('loginEmail').value = e;
+};
+
+function createAccount(){
+  let e = document.getElementById('signupEmail').value;
+  let p = document.getElementById('signupPass').value;
+  let n = document.getElementById('signupName').value || e.split('@')[0];
+  if(!e || !p){ document.getElementById('msg2').innerText = "Fill Email and Password"; return; }
+  auth.createUserWithEmailAndPassword(e,p)
+  .then((cred)=>{
+    db.collection('users').doc(cred.user.uid).set({name:n,email:e,uid:cred.user.uid,createdAt:new Date().toString()}).catch(()=>{});
+    localStorage.setItem('savedEmail',e);
+    localStorage.setItem('savedName',n);
+    document.getElementById('msg2').innerText = "Account Created! Now Login.";
+    setTimeout(()=>{ document.getElementById('loginEmail').value=e; showLogin(); }, 1000);
+  })
+  .catch(err=>{ document.getElementById('msg2').innerText = err.message; });
+}
+
+function loginUser(){
+  let e = document.getElementById('loginEmail').value;
+  let p = document.getElementById('loginPass').value;
+  if(document.getElementById('remember').checked) localStorage.setItem('savedEmail',e);
+  auth.signInWithEmailAndPassword(e,p)
+  .then(()=>{ document.getElementById('msg').innerText = "Login Success!"; })
+  .catch(err=>{ document.getElementById('msg').innerText = err.message; });
+}
+function logoutUser(){ auth.signOut(); }
+
+auth.onAuthStateChanged(async(u)=>{
+  let loginCard=document.getElementById('loginCard');
+  let createCard=document.getElementById('createCard');
+  let infoCard=document.getElementById('infoCard');
+  let content=document.getElementById('contentSection');
+  if(u){
+    let data={name:localStorage.getItem('savedName')||u.email,email:u.email};
+    try{ let doc=await db.collection('users').doc(u.uid).get(); if(doc.exists) data=doc.data(); }catch(e){}
+    document.getElementById('displayBox').innerHTML="<b>Name:</b> "+data.name+"<br><b>Email:</b> "+data.email+"<br><b>User ID:</b> "+u.uid+"<br><b>Created:</b> "+new Date(u.metadata.creationTime).toLocaleString()+"<br><b>Last Login:</b> "+new Date(u.metadata.lastSignInTime).toLocaleString()+"<br><b>Status:</b> ✅ Logged In";
+    document.getElementById('welcomeText').innerText="Hi "+data.name+"! You are inside CHATBLOG.";
+    document.getElementById('dollSays').innerText="Hi "+data.name+"! Tap and talk to me!";
+    loginCard.classList.add('hidden'); createCard.classList.add('hidden');
+    infoCard.classList.remove('hidden'); content.classList.remove('hidden');
+  } else {
+    loginCard.classList.remove('hidden'); createCard.classList.add('hidden');
+    infoCard.classList.add('hidden'); content.classList.add('hidden');
+  }
+});
+
+// DOLL
+let lastWords="Hello!";
+function speakDoll(t){
+  let d=document.getElementById('doll'); d.style.transform="scale(1.2) rotate(5deg)"; setTimeout(()=>{d.style.transform="scale(1)"},400);
+  document.getElementById('dollSays').innerText=t;
+  let v=new SpeechSynthesisUtterance(t); v.pitch=1.6; v.rate=0.9; window.speechSynthesis.speak(v);
+}
+function talkToDoll(){
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ alert("Use Chrome on Android!"); return; }
+  let rec=new SR(); rec.lang='en-US';
+  document.getElementById('dollSays').innerText="Listening... Speak now! 👂";
+  rec.onresult=(e)=>{ let w=e.results[0][0].transcript; lastWords=w; document.getElementById('youSaid').innerText=w; speakDoll("You said: "+w+". Haha, I can repeat it!"); };
+  rec.onerror=()=>{ document.getElementById('dollSays').innerText="I didn't hear you. Try again!"; };
+  rec.start();
+}
+function dollRepeat(){ speakDoll(lastWords); }
+</script>
+</body>
+</html>
